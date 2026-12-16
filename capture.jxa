@@ -1,0 +1,21 @@
+// macOS only. Render the built-in example for the README, with no user input.
+ObjC.import("Cocoa")
+ObjC.import("WebKit")
+function tick(){ $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(.02)) }
+const dir=$.NSURL.fileURLWithPath($.NSFileManager.defaultManager.currentDirectoryPath)
+const cfg=$.WKWebViewConfiguration.alloc.init
+cfg.websiteDataStore=$.WKWebsiteDataStore.nonPersistentDataStore
+const view=$.WKWebView.alloc.initWithFrameConfiguration($.NSMakeRect(0,0,1000,1100),cfg)
+view.loadFileURLAllowingReadAccessToURL(dir.URLByAppendingPathComponent('index.html'),dir)
+for(let i=0;i<150&&(i<25||view.loading);i++)tick()
+let done=false,ok=false
+view.takeSnapshotWithConfigurationCompletionHandler($.WKSnapshotConfiguration.alloc.init, (image,err)=>{
+ if(image){
+   const rep=$.NSBitmapImageRep.imageRepWithData(image.TIFFRepresentation)
+   const png=rep.representationUsingTypeProperties($.NSBitmapImageFileTypePNG,$.NSDictionary.dictionary)
+   ok=png.writeToURLAtomically(dir.URLByAppendingPathComponent('example.png'),true)
+ }
+ done=true
+})
+for(let i=0;i<200&&!done;i++)tick()
+if(!ok)throw Error('No snapshot')

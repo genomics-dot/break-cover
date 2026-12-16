@@ -1,0 +1,61 @@
+// Optional macOS WebKit check. Opens only this checkout's local index.html.
+ObjC.import("Cocoa"); ObjC.import("WebKit")
+function exercise(){
+ function check(ok,why){if(!ok)throw Error(why)}
+ const el=id=>document.getElementById(id)
+ const input=(id,v)=>{el(id).value=v;el(id).dispatchEvent(new Event('input',{bubbles:true}))}
+ function fits(){
+   check(document.documentElement.scrollWidth<=window.innerWidth,'page overflow')
+   for (const e of document.querySelectorAll('button,input:not([type=checkbox]),select')){
+     if (!e.offsetWidth)continue
+     check(e.offsetHeight>=44, 'small '+e.outerHTML)
+     check(e.getBoundingClientRect().right<=window.innerWidth+1,'overflow control '+e.id)
+   }
+ }
+ check(!el('results').hidden && el('rows').children.length===9,'example rows')
+ check(el('alert').textContent.includes('Dec 22')&&el('alert').textContent.includes('Dec 29'),'two no-backup dates')
+ check(el('backup0').textContent.includes('Dec 23'),'correct swap')
+ fits()
+ el('new').click()
+ check(el('results').hidden&&!el('text').value&&!el('rows').children.length,'draft cleared')
+ input('first','2026-12-31');input('last','2027-01-04');input('a','1');input('b','1')
+ el('build').click()
+ check(el('rows').children.length===3&&el('text').value.includes('Open'),'cross-year gap')
+ const choice=(i,val)=>{const e=el('rows').children[i].querySelector('select'); e.value=val;e.dispatchEvent(new Event('change'))}
+ choice(1,'covered');choice(2,'A')
+ check(el('owner0').textContent==='Ask B'&&el('owner2').textContent==='Ask A','reserve A')
+ check(el('backup0').textContent==='No backup','capacity exhausted')
+ input('a','2')
+ check(el('results').hidden&&!el('text').value,'stale results')
+ el('build').click()
+ check(el('owner1').textContent==='Covered'&&el('backup0').textContent==='If denied, ask A','budget edit')
+ choice(2,'neither')
+ check(el('owner2').textContent==='Open','no candidates')
+ el('week').click();el('build').click()
+ check(el('rows').children.length===5 && el('rows').children[1].querySelector('select').value==='either','toggle')
+ input('last','2027-03-04');el('build').click()
+ check(el('results').hidden&&el('issue').textContent.includes('42'),'overlong')
+ input('last','2027-02-10');el('build').click()
+ check(el('rows').children.length===42&&!el('results').hidden,'42 days')
+ el('output').open=true
+ fits()
+ check(el('text').value.includes('Your draft') && !el('text').value.includes('Fictional'),'export labels')
+ el('demo').click()
+ check(el('text').value.includes('Fictional')&&!el('output').open,'reset')
+ return 'PASS'
+}
+function wait(){ $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(.02)) }
+function runWidth(w) {
+ const dir=$.NSURL.fileURLWithPath($.NSFileManager.defaultManager.currentDirectoryPath)
+ const cfg=$.WKWebViewConfiguration.alloc.init
+ cfg.websiteDataStore=$.WKWebsiteDataStore.nonPersistentDataStore
+ const view=$.WKWebView.alloc.initWithFrameConfiguration($.NSMakeRect(0,0,w,800),cfg)
+ view.loadFileURLAllowingReadAccessToURL(dir.URLByAppendingPathComponent("index.html"),dir)
+ for(let i=0;i<150&&(i<12||view.loading);i++)wait()
+ let done=false,out=''
+ view.evaluateJavaScriptCompletionHandler('(()=>{try{return ('+exercise.toString()+')()}catch(e){return String(e)}})()',(v,e)=>{out=ObjC.unwrap(e.localizedDescription)||ObjC.unwrap(v);done=true})
+ for(let i=0;i<150&&!done;i++)wait()
+ if(out!=='PASS')throw Error(w+': '+(out||'WebKit timeout'))
+ console.log(w+' '+out)
+}
+;[320,375,768,1180].forEach(runWidth)
