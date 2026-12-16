@@ -30,6 +30,7 @@ function build(fresh=false) {
       }
       sel.value=rules[i]
       sel.onchange=()=>{
+        $('try').hidden=true
         const next=Cover.edit(rules,budgets(),current,i,sel.value)
         rules=next.choices
         show(next.result,current)
@@ -83,6 +84,7 @@ function show(r,previous){
   $('results').hidden=false
 }
 function invalidate(){
+  $('try').hidden=true
   $('results').hidden=true
   $('output').open=false
   $('text').value=''
@@ -101,9 +103,22 @@ function init(example){
   $('a').value=$('b').value=demo?'4':''
   $('week').checked=false
   $('issue').textContent=''
-  if(demo)build(true)
+  if(demo){
+    build(true)
+    $('try').hidden=false
+  }
   else $('first').focus()
 }
+function tryDenial(index,value){
+  if(!demo||$('try').hidden)return
+  const select=$('rows').children[index].querySelector('select')
+  select.value=value
+  select.dispatchEvent(new Event('change'))
+  $('summary').focus()
+  $('summary').scrollIntoView({block:'start'})
+}
+$('denyMon').onclick=()=>tryDenial(0,'B')
+$('denyTue').onclick=()=>tryDenial(1,'neither')
 $('form').oninput=invalidate
 $('form').onsubmit=e=>{e.preventDefault();build()}
 $('select').onclick=()=>{$('text').focus();$('text').select()}

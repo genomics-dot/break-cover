@@ -5,7 +5,7 @@ function tick(){ $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIn
 const dir=$.NSURL.fileURLWithPath($.NSFileManager.defaultManager.currentDirectoryPath)
 const cfg=$.WKWebViewConfiguration.alloc.init
 cfg.websiteDataStore=$.WKWebsiteDataStore.nonPersistentDataStore
-const view=$.WKWebView.alloc.initWithFrameConfiguration($.NSMakeRect(0,0,1000,1100),cfg)
+const view=$.WKWebView.alloc.initWithFrameConfiguration($.NSMakeRect(0,0,1000,1280),cfg)
 view.loadFileURLAllowingReadAccessToURL(dir.URLByAppendingPathComponent('index.html'),dir)
 for(let i=0;i<150&&(i<25||view.loading);i++)tick()
 let done=false,ok=false

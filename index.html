@@ -10,6 +10,9 @@
 main{max-width:1080px;margin:auto;padding:22px clamp(14px,4vw,46px) 50px}
 header,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header{padding-bottom:16px;border-bottom:1px solid #ccd2c8}
+.source{display:inline-flex;align-items:center;min-height:44px;color:#124e46;font-size:14px;font-weight:650;text-underline-offset:3px}
+#try{margin-top:14px;padding:12px;border-radius:10px;background:#e4f2eb}
+#try p{margin-bottom:8px;font-size:15px}
 .brand{display:flex;gap:10px;align-items:center;font-size:20px;letter-spacing:-.7px}
 .logo{width:35px;height:35px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px;border-radius:10px;background:#124e46}
 .logo i{background:#baf0bf;border-radius:2px}.logo i:last-child{background:#f7ae68}
@@ -55,11 +58,15 @@ details{margin-top:10px}footer{margin-top:16px;font-size:14px}#list{margin-top:1
 <script src="plan.js" defer></script><script src="ui.js" defer></script>
 </head>
 <body><main>
-<header><strong class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Break Cover</strong><small>On this device · No sign-in</small></header>
+<header><strong class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Break Cover</strong><a class="source no-print" href="https://github.com/genomics-dot/break-cover" target="_blank" rel="noopener noreferrer" aria-label="Code and tests on GitHub (opens in a new tab)">Code and tests on GitHub ↗</a></header>
 <h1>School’s out. What if a day of leave gets denied?</h1>
-<p>Split a break between two adults and see which dates need a backup. No names, school details or calendar access.</p>
+<p>Split a break between two adults and see which dates need a backup. No sign-in, names, school details or calendar access.</p>
 <section aria-label="Plan setup">
 <div class="line"><span id="mode">Fictional winter example</span><div class="actions"><button type="button" id="demo">Reset example</button><button type="button" id="new" class="primary">Start my plan</button></div></div>
+<div id="try" class="no-print" hidden>
+<p><strong>The plan covers all nine weekdays.</strong> What if A can’t get a day off?</p>
+<div class="actions"><button type="button" id="denyMon">Deny Mon, Dec 21</button><button type="button" id="denyTue">Deny Tue, Dec 22</button></div>
+</div>
 <form id="form" autocomplete="off">
 <div class="grid">
 <label>First day<input id="first" type="date" min="2000-01-01" max="2099-12-31" required></label>
@@ -74,7 +81,7 @@ details{margin-top:10px}footer{margin-top:16px;font-size:14px}#list{margin-top:1
 </section>
 <section id="results" aria-label="Proposed days">
 <div class="line"><span class="eyebrow">Proposed requests</span><small id="range"></small></div>
-<div id="summary" role="status" aria-atomic="true"></div>
+<div id="summary" tabindex="-1" role="status" aria-atomic="true"></div>
 <h2>Who could request each day?</h2>
 <p class="note"><strong>Review every date.</strong> New plans assume either adult could ask for leave. Change “Either” for work restrictions. Pick “Covered” only for care already arranged. “Neither” means you need another option. Each backup assumes just one denial and may change another request.</p>
 <div id="list">

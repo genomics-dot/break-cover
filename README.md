@@ -11,7 +11,7 @@ In the example, two adults have four days of leave each. There are nine weekdays
 | A on Monday, December 21 | B could ask for Monday, and A could take B’s Wednesday, December 23. Both stay within four days. |
 | A on Tuesday, December 22 | Only A could ask for that day. Look for another arrangement. |
 
-**Try the Monday denial.** In the fictional example, change Monday, December 21 to **B only**. The proposal changes Monday and Wednesday and leaves the other seven dates alone. Reset the example, then change Tuesday, December 22 to **Neither** to see a gap.
+**Try the Monday denial.** Choose **Deny Mon, Dec 21**. The proposal changes Monday and Wednesday and leaves the other seven dates alone. Reset the example, then choose **Deny Tue, Dec 22** to see a gap. These shortcuts appear only on the untouched fictional example. They make the same changes as selecting **B only** on Monday or **Neither** on Tuesday.
 
 ![Fictional December break with zero open days, two requests without backup and a proposed switch between Monday and Wednesday.](example.png)
 
