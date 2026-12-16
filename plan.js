@@ -18,7 +18,7 @@ const Cover = (() => {
     if(!list.length) throw Error('No weekdays in that range. Include weekends or change dates.')
     return list
   }
-  function solve(choices, limits) {
+  function solve(choices, limits, preferred) {
     if(!Array.isArray(choices)||!choices.length||choices.length>42||
        !Array.from(choices).every(x=>['A','B','either','neither','covered'].includes(x))) throw Error('Check the daily options.')
     if(!Array.isArray(limits)||limits.length!==2||
@@ -43,6 +43,21 @@ const Cover = (() => {
       plan[i]=who
       remaining[who]--
     })
+    // Keep a displayed swap only if still legal and just as complete as a fresh plan.
+    if (Array.isArray(preferred) && preferred.length===plan.length) {
+      const valid=choices.every((x,i)=>{
+        const p=preferred[i]
+        if (x==='covered') return p==='covered'
+        return p==='gap'||((p==='A'||p==='B')&&(x==='either'||x===p))
+      })
+      const count=p=>preferred.filter(x=>x===p).length
+      const a=count('A'), b=count('B')
+      if(valid && a<=limits[0] && b<=limits[1] && a+b===used('A')+used('B')){
+        plan.splice(0,plan.length,...preferred)
+        remaining.A=limits[0]-a
+        remaining.B=limits[1]-b
+      }
+    }
     // Preserve every other proposed date. If the other adult has no spare day,
     // the denying adult can take one of their flexible dates in exchange.
     const options=plan.map((who,i)=>{
@@ -56,6 +71,18 @@ const Cover = (() => {
     return {plan, options, used:[used('A'),used('B')], gaps:plan.filter(v=>v==='gap').length,
             fragile:options.filter(o=>o&&o.length===0).length}
   }
-  return {dates,solve}
+  function edit(choices,limits,prior,i,value) {
+    const next=choices.slice()
+    next[i]=value
+    const who=prior.plan[i], alt=who==='A'?'B':'A'
+    const preferred=prior.plan.slice()
+    if(value==='covered') preferred[i]='covered'
+    else if(value==='neither') preferred[i]='gap'
+    else if(value===alt && prior.options[i]?.length){
+      for(const change of prior.options[i]) preferred[change.index]=change.to
+    }
+    return {choices:next, result:solve(next,limits,preferred)}
+  }
+  return {dates,solve,edit}
 })()
 if(typeof module!=='undefined') module.exports=Cover

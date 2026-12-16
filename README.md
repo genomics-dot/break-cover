@@ -11,6 +11,8 @@ In the example, two adults have four days of leave each. There are nine weekdays
 | A on Monday, December 21 | B could ask for Monday, and A could take B’s Wednesday, December 23. Both stay within four days. |
 | A on Tuesday, December 22 | Only A could ask for that day. Look for another arrangement. |
 
+**Try the Monday denial.** In the fictional example, change Monday, December 21 to **B only**. The proposal changes Monday and Wednesday and leaves the other seven dates alone. Reset the example, then change Tuesday, December 22 to **Neither** to see a gap.
+
 ![Fictional December break with zero open days, two requests without backup and a proposed switch between Monday and Wednesday.](example.png)
 
 ## Try your own dates
@@ -29,6 +31,8 @@ A break can span up to 42 calendar days. Each included date needs one adult for 
 The planner handles days with a single candidate before assigning flexible dates. This maximizes the number of proposed dates because any flexible day can use either remaining budget. Among flexible days it tends to choose the adult with fewer assigned days. It does not optimize fairness or consecutive time off.
 
 If A loses a date, B must be available that day. If B has leave left, only that date changes. Otherwise A must take one flexible B date in return. Without such a date, there is no way to keep all the previously proposed dates under the two budgets. The same reasoning works in reverse. A fallback may require changing an earlier request. Mark inflexible arrangements as covered and subtract any committed leave from the budget yourself.
+
+Changing a date to the other adult applies the displayed fallback when possible. Other edits can recalculate the whole plan if keeping the current proposal would leave more dates open. Review the changed dates before making requests.
 
 ## Run locally and check the results
 

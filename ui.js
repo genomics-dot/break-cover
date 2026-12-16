@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const choices={either:'Either',A:'A only',B:'B only',neither:'Neither',covered:'Covered'}
 const labels={A:'Ask A',B:'Ask B',covered:'Covered',gap:'Open'}
 const nice=day=>new Date(day+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})
-let days=[], rules=[], demo=true
+let days=[], rules=[], demo=true, current=null
 function make(el,tag,txt,cls='') {
   const n=document.createElement(tag)
   n.textContent=txt
@@ -29,16 +29,21 @@ function build(fresh=false) {
         make(sel,'option',name).value=id
       }
       sel.value=rules[i]
-      sel.onchange=()=>{rules[i]=sel.value;show()}
+      sel.onchange=()=>{
+        const next=Cover.edit(rules,budgets(),current,i,sel.value)
+        rules=next.choices
+        show(next.result,current)
+      }
       make(row,'span','').id='owner'+i
       make(row,'small','').id='backup'+i
     })
-    show()
+    show(Cover.solve(rules,budgets(),reset?null:current?.plan))
   }catch(e){$('issue').textContent=e.message}
 }
-function show(){
-  const caps=[$('a').valueAsNumber,$('b').valueAsNumber]
-  const r=Cover.solve(rules,caps)
+function budgets(){return [$('a').valueAsNumber,$('b').valueAsNumber]}
+function show(r,previous){
+  const caps=budgets()
+  current=r
   const s=$('summary')
   s.replaceChildren()
   const tiles=make(s,'div','','tiles')
@@ -55,6 +60,10 @@ function show(){
   const weak=datesWhere(i=>r.options[i]?.length===0)
   const note=[gaps?'Find other care for '+gaps+'.':'',weak?'No backup for '+weak+'.':''].filter(Boolean).join(' ')
   make(s,'p',note||(r.used[0]+r.used[1]?'Each proposed request has a fallback for one denial at a time.':'Every listed date was marked covered by you.'),note?'warn':'').id='alert'
+  if(previous){
+    const changed=days.flatMap((d,i)=>previous.plan[i]===r.plan[i]?[]:[nice(d)+' → '+labels[r.plan[i]]])
+    make(s,'p',changed.length?'Changed dates · '+changed.join(' / '):'Same assignments. Check the updated backup options.','note').id='changes'
+  }
   const lines=[$('mode').textContent+' — proposed only',range,'A requests '+r.used[0]+' of '+caps[0]+' days. B requests '+r.used[1]+' of '+caps[1]+' days.',
     'Check leave and care before relying on this. Each backup assumes one denial only.','']
   days.forEach((d,i)=>{
@@ -81,7 +90,7 @@ function invalidate(){
 }
 function init(example){
   demo=example
-  days=[];rules=[]
+  days=[];rules=[];current=null
   invalidate()
   $('rows').replaceChildren()
   $('summary').replaceChildren()
